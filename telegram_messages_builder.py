@@ -128,7 +128,12 @@ def create_files():
     Creates files with messages for each date
     :return:
     """
+    import os
     logger.info("Creating files with messages")
+    
+    # Ensure tg_messages directory exists
+    os.makedirs("tg_messages", exist_ok=True)
+    
     dates_and_messages = messages_generator()
     for date, message in dates_and_messages:
         with open(f"tg_messages/{date}", 'w', encoding='UTF-8') as f:

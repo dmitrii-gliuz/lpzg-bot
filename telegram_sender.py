@@ -49,6 +49,16 @@ def send_messages_from_files(channel_id: str):
     :param channel_id:
     :return:
     """
+    if not os.path.exists("tg_messages"):
+        logger.error("tg_messages directory does not exist. Please create files first.")
+        print("Error: tg_messages directory does not exist. Please create files first.")
+        return
+    
+    if not os.listdir("tg_messages"):
+        logger.error("tg_messages directory is empty. Please create files first.")
+        print("Error: tg_messages directory is empty. Please create files first.")
+        return
+    
     for file_name in os.listdir("tg_messages"):
         print(file_name)
         logger.info(f"Sending message from file {file_name}")

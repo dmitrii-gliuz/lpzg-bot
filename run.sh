@@ -1,12 +1,16 @@
 #!/bin/bash
 
+# Get the directory where this script is located
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
-cd /home/dmitrii/PycharmProjects/LeipzigAnnouncments/ || exit
+# Change to the script directory
+cd "$SCRIPT_DIR" || exit
+
 # Activate the virtual environment
-source /home/dmitrii/PycharmProjects/LeipzigAnnouncments/venv/bin/activate
+source venv/bin/activate
 
 # Run the Python script
-python /home/dmitrii/PycharmProjects/LeipzigAnnouncments/main.py
+python main.py
 
 # Deactivate the virtual environment
 deactivate

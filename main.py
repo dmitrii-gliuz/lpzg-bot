@@ -155,6 +155,14 @@ def edit_config_screen():
 
 def delete_all_files_with_messages():
     dir_path = "tg_messages"
+    if not os.path.exists(dir_path):
+        print("tg_messages directory does not exist.")
+        return
+    
+    if not os.listdir(dir_path):
+        print("tg_messages directory is already empty.")
+        return
+    
     for filename in os.listdir(dir_path):
         file_path = os.path.join(dir_path, filename)
         if os.path.isfile(file_path):

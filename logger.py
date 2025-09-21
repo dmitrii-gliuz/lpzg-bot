@@ -4,7 +4,7 @@ logger = logging.getLogger()
 
 logger.setLevel(logging.INFO)
 file_handler = logging.FileHandler("lpzg.log")
-file_handler.setLevel(logging.INFO)
+file_handler.setLevel(logging.DEBUG)
 
 
 formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')

@@ -38,19 +38,27 @@ def add_spaces(string: str) -> str:
 def get_soup(url: str) -> Optional[BeautifulSoup]:
     """
     Fetches data from the given URL and returns BeautifulSoup object
-    :param url:
-    :return:
     """
     try:
         logger.info(f"Fetching data from {url}")
-        r = requests.get(url, timeout=30)
+
+        # Add timeout and headers
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        }
+
+        r = requests.get(url, timeout=(10, 30), headers=headers)
         r.raise_for_status()
+
         logger.info(f"Data from {url} is fetched")
         return BeautifulSoup(r.content, 'html.parser')
+
+    except requests.exceptions.Timeout:
+        logger.error(f"Timeout occurred while fetching data from {url}")
+        return None
     except RequestException as e:
         logger.error(f"An error occurred while fetching data from {url}: {str(e)}")
         return None
-
 
 def get_entry_content(soup: BeautifulSoup) -> Optional[BeautifulSoup]:
     """
