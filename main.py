@@ -12,9 +12,9 @@ try:
     TESTING_CHANNEL_ID = config['testing_channel_id']
     config_is_valid = True
 except InvalidConfigError as e:
-    print(f"Error in configuration file: {e}")
+    print(f"❌ Error in configuration file: {e}")
 except FileNotFoundError:
-    print("Error: Configuration file not found")
+    print("❌ Error: Configuration file not found")
 
 HORIZONTAL_LINE = '_' * 50
 
@@ -24,14 +24,14 @@ def run_after_confirm_screen(message: str, func, *args, show_starting=True):
         original_letter = message[0]
         lowercase_letter = original_letter.lower()
         message = message.replace(original_letter, lowercase_letter, 1)
-    user_input = input(f"Press Y if you want to {message}: ")
+    user_input = input(f"❓ Press Y if you want to {message}: ")
     if user_input.lower() == 'y':
         if show_starting:
-            print("Starting...")
+            print("🚀 Starting...")
         func(*args)
-        print("Done!\n")
+        print("✅ Done!\n")
     else:
-        print("Ok, the action is cancelled.")
+        print("🚫 Ok, the action is cancelled.")
 
 
 def update_config():
@@ -40,10 +40,10 @@ def update_config():
 
 def print_config():
     update_config()
-    print(f"""Current configuration:
-    Start date: {config["start_date"]}
-    Move start date property a week_forward after parsing: {config["move_start_date_week_forward_after_parsing"]}
-    Days limit: {config["days_limit"]}""")
+    print(f"""⚙️ Current configuration:
+    📅 Start date: {config["start_date"]}
+    ⏭️ Move start date property a week_forward after parsing: {config["move_start_date_week_forward_after_parsing"]}
+    🔢 Days limit: {config["days_limit"]}""")
 
 
 def print_caption(caption: str):
@@ -58,10 +58,10 @@ def print_caption_and_config(caption: str):
 
 
 def print_error(message: str):
-    print(f"Error: {message}. Try again.")
+    print(f"❌ Error: {message}. Try again.")
 
 
-def choose_item_screen(actions: tuple, caption="Available actions:", prompt="Enter your choice: ") -> str:
+def choose_item_screen(actions: tuple, caption="Available actions:", prompt="👉 Enter your choice: ") -> str:
     print(f"\n{caption}")
     for index, action in enumerate(actions):
         print(f"{index + 1}. {action}")
@@ -109,7 +109,7 @@ def change_boolean_config_property_screen(caption: str, _property):
 
 def edit_start_date_screen():
     while True:
-        user_input = input("Input the new start date in YYYY-MM-DD format or press Enter to go back: ").strip()
+        user_input = input("📅 Input the new start date in YYYY-MM-DD format or press Enter to go back: ").strip()
         if not user_input:
             return
         try:
@@ -121,7 +121,7 @@ def edit_start_date_screen():
 
 def edit_days_limit_screen():
     while True:
-        user_input = input("Input the new days limit format or press Enter to go back: ").strip()
+        user_input = input("🔢 Input the new days limit format or press Enter to go back: ").strip()
         if not user_input:
             return
         try:
@@ -156,34 +156,34 @@ def edit_config_screen():
 def delete_all_files_with_messages():
     dir_path = "tg_messages"
     if not os.path.exists(dir_path):
-        print("tg_messages directory does not exist.")
+        print("📁 tg_messages directory does not exist.")
         return
-    
+
     if not os.listdir(dir_path):
-        print("tg_messages directory is already empty.")
+        print("📭 tg_messages directory is already empty.")
         return
-    
+
     for filename in os.listdir(dir_path):
         file_path = os.path.join(dir_path, filename)
         if os.path.isfile(file_path):
             os.remove(file_path)
-            print(f"{file_path} - deleted")
+            print(f"🗑️ {file_path} - deleted")
 
 
 # Main menu items
-PARSE_AND_SEND_TO_TESTING = "Parse websites and send messages directly to the TESTING channel"
-PARSE_AND_SEND_TO_MAIN = "Parse websites and send messages directly to the MAIN channel"
-CREATE_FILES = "Parse websites and create files with announcements"
-POST_TO_TESTING = "Post announcements from files to the TESTING channel"
-POST_TO_MAIN = "Post announcements from files to the MAIN channel"
-PRINT_CONFIG = "Print configuration"
-EDIT_CONFIG = "Edit configuration"
-DELETE_FILES = "Delete files with texts for Telegram posts"
-EXIT = "Exit"
+PARSE_AND_SEND_TO_TESTING = "🧪 Parse websites and send messages directly to the TESTING channel"
+PARSE_AND_SEND_TO_MAIN = "📢 Parse websites and send messages directly to the MAIN channel"
+CREATE_FILES = "📝 Parse websites and create files with announcements"
+POST_TO_TESTING = "🧪 Post announcements from files to the TESTING channel"
+POST_TO_MAIN = "📢 Post announcements from files to the MAIN channel"
+PRINT_CONFIG = "📋 Print configuration"
+EDIT_CONFIG = "⚙️ Edit configuration"
+DELETE_FILES = "🗑️ Delete files with texts for Telegram posts"
+EXIT = "👋 Exit"
 
 
 def main_menu():
-    print_caption_and_config("Leipzig Announcements Bot command line interface")
+    print_caption_and_config("🤖 Leipzig Announcements Bot command line interface")
     main_menu_actions = (
         PARSE_AND_SEND_TO_TESTING, PARSE_AND_SEND_TO_MAIN, CREATE_FILES, POST_TO_TESTING, POST_TO_MAIN,
         PRINT_CONFIG, DELETE_FILES,
@@ -222,4 +222,4 @@ if __name__ == "__main__":
     if config_is_valid:
         set_start_date_to_closest_monday()
         main_menu()
-    print("Bye!")
+    print("👋 Bye!")
