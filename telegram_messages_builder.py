@@ -15,9 +15,10 @@ def escape_html_text(text):
     return html.escape(text) if text else text
 
 
-def make_hyperlink_part(url, resource_name, symbol=URL_SYMBOL):
+
+def make_hyperlink_part(url, description, symbol=URL_SYMBOL):
     """Returns a string with a hyperlink to the given URL For use in Telegram messages"""
-    return f"{symbol}<a href=\"{url}\">{resource_name}</a>"
+    return f"{symbol}<a href=\"{url}\">{description}</a>"
 
 
 def make_strings_for_planlos(events: list[dict]) -> list[str]:
@@ -39,14 +40,15 @@ def make_strings_for_planlos(events: list[dict]) -> list[str]:
         place = escape_html_text(event['place'])
         url = event['URL']
         if place:
-            place_part = f"\n{LOCATION_SYMBOL}{place}"
+            place_part = f"{LOCATION_SYMBOL}{place}"
         else:
             place_part = ""
-        hyperlink_part = make_hyperlink_part(url, 'event link')
+        name_with_url = make_hyperlink_part(url, name, "")
         output_strings.append(f"""\
 {BULLET_SYMBOL} <b>{time}:</b>
-{name}{place_part}
-{hyperlink_part}\n\n""")
+❯❯ {name_with_url}
+{place_part}
+\n""")
     return output_strings
 
 
@@ -79,16 +81,18 @@ def make_strings_for_songkick(events: list[dict]) -> list[str]:
         time = event.get('time')
         venue_url = event.get('venue_URL')
         venue_name = event.get('venue_name')
+        event_url = event.get("URL")
+        if event_url:
+            name = make_hyperlink_part(event_url, name, "")
         if time:
-            output_strings.append(f"<b>{time}:</b> ")
-        output_strings.append(f"{name}\n")
+            output_strings.append(f"<b>{time}:</b> | {name}")
+        else:
+            output_strings.append(f"{name}")
         if venue_url and venue_name:
             venue_name = escape_html_text(venue_name)
             venue_hyperlink_part = make_hyperlink_part(venue_url, venue_name, LOCATION_SYMBOL)
-            output_strings.append(f'{venue_hyperlink_part}   ')
-        event_url = event.get("URL")
-        if event_url:
-            output_strings.append(f" {make_hyperlink_part(event_url, ' event link')}\n\n")
+            output_strings.append(f"  {venue_hyperlink_part}")
+        output_strings.append("\n\n")
     return output_strings
 
 
@@ -102,22 +106,21 @@ def messages_generator():
     all_dates = list(set(chain(planlos_events, sachsenpunk_events, songkick_events)))
     all_dates.sort()
     events_dicts_handlers = {
-        "🏴 Planlos Leipzig": (planlos_events, make_strings_for_planlos),
-        "🤘 Sachsen Punk": (sachsenpunk_events, make_strings_for_sachsen_punk),
-        "🎵 Songkick": (songkick_events, make_strings_for_songkick)
+        "🏴 Planlos Leipzig".upper(): (planlos_events, make_strings_for_planlos),
+        "🎸 Sachsen Punk".upper(): (sachsenpunk_events, make_strings_for_sachsen_punk),
+        "🔊 Songkick".upper(): (songkick_events, make_strings_for_songkick)
     }
     for date in all_dates:
         logger.info(f"Generating message for {date}")
         all_strings = []
         date_obj = datetime.strptime(date, "%Y-%m-%d")
-        date_str = date_obj.strftime("%A, %B %d, %Y")
+        date_str = date_obj.strftime("%A %d.%m").upper()
         all_strings.append(f"{CALENDAR_SYMBOL} {date_str}\n\n")
 
         for name, (events_dict, handler) in events_dicts_handlers.items():
             if date in events_dict:
                 all_strings.append(f"<b>{name}</b>\n")
                 all_strings += handler(events_dict[date])
-                all_strings.append("\n")
         message_text = ''.join(all_strings)
         logger.info(f"Message for {date} generated successfully with {len(message_text)} characters")
         yield date, message_text
