@@ -7,19 +7,30 @@ from telegram_messages_builder import messages_generator
 from logger import logger
 
 
-def send_message(message, channel_id):
+def notify_admin(message):
+    """
+    Sends a notification to the admin user
+    :param message:
+    :return:
+    """
+    config = load_config()
+    admin_user_id = config['admin_user_id']
+    send_message(message, admin_user_id)
+
+
+def send_message(message, chat_id):
     """
     Sends a message to a Telegram channel
     :param message:
-    :param channel_id:
+    :param chat_id:
     :return:
     """
-    logger.info(f"Sending message to channel {channel_id}")
+    logger.info(f"Sending message to channel {chat_id}")
     config = load_config()
     bot_token = config['bot_token']
     url = f'https://api.telegram.org/bot{bot_token}/sendMessage'
     data = {
-        'chat_id': channel_id,
+        'chat_id': chat_id,
         'text': message,
         'parse_mode': 'HTML'
     }
