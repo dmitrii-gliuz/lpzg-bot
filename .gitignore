@@ -1,6 +1,10 @@
+/dev/
 /config.json
 /tg_messages/
 /.directory
 /all_events.json
-lpzg.log
-lpzg.log
+*.log
+/.idea/
+__pycache__/
+/AGENTS.md
+/CLAUDE.md
