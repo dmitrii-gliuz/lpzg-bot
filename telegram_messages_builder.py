@@ -6,9 +6,9 @@ import html
 
 
 CALENDAR_SYMBOL = '🗓'
-BULLET_SYMBOL = '🔹'
+BULLET_SYMBOL = '•'
 URL_SYMBOL = '🔗'
-LOCATION_SYMBOL = '📍 '
+LOCATION_SYMBOL = '@ '
 
 def escape_html_text(text):
     """Escapes HTML special characters in the given text"""
@@ -45,8 +45,7 @@ def make_strings_for_planlos(events: list[dict]) -> list[str]:
             place_part = ""
         name_with_url = make_hyperlink_part(url, name, "")
         output_strings.append(f"""\
-{BULLET_SYMBOL} <b>{time}:</b>
-❯❯ {name_with_url}
+{BULLET_SYMBOL} <b>{time}</b> | {name_with_url}
 {place_part}
 \n""")
     return output_strings
@@ -85,7 +84,7 @@ def make_strings_for_songkick(events: list[dict]) -> list[str]:
         if event_url:
             name = make_hyperlink_part(event_url, name, "")
         if time:
-            output_strings.append(f"<b>{time}:</b> | {name}")
+            output_strings.append(f"<b>{time}</b> | {name}")
         else:
             output_strings.append(f"{name}")
         if venue_url and venue_name:
@@ -106,16 +105,16 @@ def messages_generator():
     all_dates = list(set(chain(planlos_events, sachsenpunk_events, songkick_events)))
     all_dates.sort()
     events_dicts_handlers = {
-        "🏴 Planlos Leipzig".upper(): (planlos_events, make_strings_for_planlos),
-        "🎸 Sachsen Punk".upper(): (sachsenpunk_events, make_strings_for_sachsen_punk),
-        "🔊 Songkick".upper(): (songkick_events, make_strings_for_songkick)
+        """🏴 <b>PLANLOS LEIPZIG</b>""": (planlos_events, make_strings_for_planlos),
+        """🎸 <b>SACHSEN PUNK</b>""": (sachsenpunk_events, make_strings_for_sachsen_punk),
+        """🔊 <b>SONGKICK</b>""": (songkick_events, make_strings_for_songkick)
     }
     for date in all_dates:
         logger.info(f"Generating message for {date}")
         all_strings = []
         date_obj = datetime.strptime(date, "%Y-%m-%d")
         date_str = date_obj.strftime("%A %d.%m").upper()
-        all_strings.append(f"{CALENDAR_SYMBOL} {date_str}\n\n")
+        all_strings.append(f"{CALENDAR_SYMBOL} <b>{date_str}</b>\n\n")
 
         for name, (events_dict, handler) in events_dicts_handlers.items():
             if date in events_dict:
