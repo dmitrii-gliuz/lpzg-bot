@@ -7,11 +7,11 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 cd "$SCRIPT_DIR" || exit
 
 # Activate the virtual environment
-source venv/bin/activate
+source .venv/bin/activate
 
 # Run the Python script
 python main.py
 
 # Deactivate the virtual environment
 deactivate
-read -p "Press Enter to exit..."
+read -rp "Press Enter to exit..."
