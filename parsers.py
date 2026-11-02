@@ -5,7 +5,7 @@ from datetime import datetime, date
 from typing import Optional
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from requests.exceptions import RequestException
 
 from config_handlers import load_config
@@ -52,7 +52,6 @@ def get_soup(url: str) -> Optional[BeautifulSoup]:
 
         logger.info(f"Data from {url} is fetched")
         return BeautifulSoup(r.content, 'html.parser')
-
     except requests.exceptions.Timeout:
         logger.error(f"Timeout occurred while fetching data from {url}")
         return None
@@ -60,25 +59,18 @@ def get_soup(url: str) -> Optional[BeautifulSoup]:
         logger.error(f"An error occurred while fetching data from {url}: {str(e)}")
         return None
 
-def get_entry_content(soup: BeautifulSoup) -> Optional[BeautifulSoup]:
-    """
-    Finds entry-content in the given soup
-    :param soup:
-    :return:
-    """
-    try:
-        logger.info("Finding entry-content")
-        return soup.find('div', {"class": "entry-content"})
-    except AttributeError:
-        logger.error("No entry-content found")
-        return None
 
-
-def get_website_content(url: str) -> Optional[BeautifulSoup]:
+def get_website_content(url: str) -> Tag | None:
     soup = get_soup(url)
     if not soup:
+        logger.error(f"Error parsing content from {url}")
         return None
-    return get_entry_content(soup)
+    logger.info("Finding entry-content")
+    entry_content = soup.find('div', {"class": "entry-content"})
+    if not entry_content:
+        logger.error("No entry-content found")
+        return None
+    return entry_content
 
 
 def get_planlos_events(start_date: date, final_date: date) -> dict:
@@ -89,64 +81,72 @@ def get_planlos_events(start_date: date, final_date: date) -> dict:
     :return:
     """
     url = "https://www.planlos-leipzig.org/"
-    logger.info("Getting events from Planlos Leipzig...")
+    website_name = "Planlos Leipzig"
+    logger.info(f"[{website_name}] Getting events...")
     entry_content = get_website_content(url)
     if not entry_content:
         return {}
-    try:
-        logger.info("Finding h3 tags with dates")
-        date_headers = entry_content.find_all('h3')
-    except AttributeError:
-        logger.error("No date_headers found")
-        return {}
+
+    logger.info(f"[{website_name}] Finding h3 tags with dates")
+    date_headers = entry_content.find_all('h3')
     if not date_headers:
-        logger.error("No date_headers found")
+        logger.error(f"[{website_name}] No date_headers found")
         return {}
 
     events = defaultdict(list)
-    logger.info("Parsing each date")
+    logger.info(f"[{website_name}] Parsing each date")
     for date_header in date_headers:
-        logger.info(f"Parsing date date_header: {date_header.text}")
+        logger.info(f"[{website_name}] Parsing date date_header: {date_header.text}")
         current_date = datetime.strptime(date_header.text, "%a., %d. %B %Y").date()
         if current_date < start_date:
-            logger.info(f"Skipping {current_date} because it is before the start date")
+            logger.info(f"[{website_name}] Skipping {current_date} because it is before the start date")
             continue
+
         if current_date >= final_date:
-            logger.info(f"Breaking the loop because {current_date} is after the final date")
+            logger.info(f"[{website_name}] Breaking the loop because {current_date} is after the final date")
             break
 
         event_date = str(current_date)
-        logger.info(f"Fetching events for {event_date}")
+        logger.info(f"[{website_name}][{current_date}] Fetching events")
         next_tr = date_header.find_next("tr")
+
         while next_tr and next_tr.find("h3") is None:
             event_row = next_tr
+            next_tr = event_row.find_next("tr")
             event_cells = event_row.find_all("td")
-            if event_cells is None or len(event_cells) != 2:
-                logger.error("No event cells found")
+            if len(event_cells) != 2:
+                logger.error(f"[{website_name}][{current_date}] No event cells found")
                 break
+
             time_cell = event_cells[0]
             event_cell = event_cells[1]
             if not event_cell.a:
-                logger.error("No event link found")
+                logger.error(f"[{website_name}][{current_date}] No event link found")
                 continue
-            if event_cell.em and event_cell.em.text:
-                place = event_cell.em.text
-            else:
-                place = ""
+
+            place = event_cell.em.text if event_cell.em else ""
             name = event_cell.a.text.strip()
             if not name:
-                logger.error("No event name found")
-                break
+                logger.error(f"[{website_name}][{current_date}] No event name found")
+                continue
+
+            url = event_cell.a.get("href")
+
+            if not isinstance(url, str) or not url:
+                logger.error(f"[{website_name}][{current_date}][{name}] No url found")
+                continue
+
             event = {
                 "name": name,
                 "place": place,
                 "time": add_spaces(time_cell.text.strip()),
-                "URL": event_cell.a.get("href")
+                "URL": url
             }
-            logger.info(f"Event is fetched")
+
+            logger.info(f"[{website_name}][{current_date}][{name}] Event is fetched")
             events[event_date].append(event)
-            next_tr = event_row.find_next("tr")
-    logger.info("Events from Planlos Leipzig are fetched")
+
+    logger.info(f"[{website_name}] Events are fetched")
     return events
 
 
@@ -158,16 +158,18 @@ def get_sachsenpunk_events(start_date: date, final_date: date) -> dict:
     :return:
     """
     url = "https://sachsenpunk.de/dates/"
-    logger.info("Getting events from Sachsenpunk...")
+    website_name = "Sachsenpunk"
+    logger.info(f"[{website_name}] Getting events...")
     entry_content = get_website_content(url)
     if not entry_content:
         return {}
-    try:
-        logger.info("Finding p tags")
-        p_tags = entry_content.find_all('p')
-    except AttributeError:
-        logger.error("No p tags found")
+
+    logger.info(f"[{website_name}] Finding p tags")
+    p_tags = entry_content.find_all('p')
+    if not p_tags:
+        logger.error(f"[{website_name}] No p tags for found")
         return {}
+
     events = defaultdict(list)
     year_now = datetime.now().year
     month_now = datetime.now().month
@@ -175,41 +177,50 @@ def get_sachsenpunk_events(start_date: date, final_date: date) -> dict:
     processing_year = year_now
 
     for p in p_tags:
-        logger.info(f"Parsing p tag")
+        logger.info(f"[{website_name}] Parsing p tag")
         date_match = re.match(r"((\d{1,2})\.(\d{1,2})\.)", p.text)
         if not date_match:
             continue
+
         processing_day = int(date_match.group(2))
         processing_month = int(date_match.group(3))
-        logger.info("Checking if there is announcement for the new year")
+        logger.info(f"[{website_name}] Checking if there is announcement for the new year")
+
         # Checking if there is an announcement for the new year
         if previous_month > 0 and processing_month < previous_month:
-            logger.info("Announcement for the new year is found")
+            logger.info(f"[{website_name}] Announcement for the new year is found")
             processing_year +=1
         elif month_now == 12 and processing_month <= 3:
-            logger.info("Announcement for the new year is found")
+            logger.info(f"[{website_name}] Announcement for the new year is found")
             processing_year = year_now + 1
         previous_month = processing_month
 
         current_date = datetime(processing_year, processing_month, processing_day).date()
-        logger.info(f"Current date: {current_date}")
+        logger.info(f"[{website_name}] Current date: {current_date}")
         if current_date < start_date:
-            logger.info(f"Skipping {current_date} because it is before the start date")
+            logger.info(f"[{website_name}] Skipping {current_date} because it is before the start date")
             continue
+
         if current_date >= final_date:
-            logger.info(f"Breaking the loop because {current_date} is after the final date")
+            logger.info(f"[{website_name}] Breaking the loop because {current_date} is after the final date")
             break
 
         events_date = str(current_date)
-        current_events = p.find_next('p').text.split("\n")
+        next_p = p.find_next('p')
+        if next_p is None:
+            logger.error(f"[{website_name}] No p tags found after the date: {events_date}")
+            break
+
+        current_events = next_p.text.split("\n")
         for event in current_events:
-            logger.info(f"Event: {event} is fetched")
+            logger.info(f"[{website_name}] Event: {event} is fetched")
             if "Leipzig" in event:
-                logger.info("Checking if the event is in Leipzig")
+                logger.info(f"[{website_name}] Checking if the event is in Leipzig")
                 event_str = event.removeprefix("Leipzig – ")
                 events[events_date].append(event_str)
-                logger.info(f"Event: {event_str} is added to the events")
-    logger.info("Events from Sachsenpunk are fetched")
+                logger.info(f"[{website_name}][{current_date}][{event_str}] Event is added")
+
+    logger.info(f"[{website_name}] Events are fetched")
     return events
 
 
@@ -229,29 +240,32 @@ def get_songkick_events(start_date: date, final_date: date) -> dict:
     :return:
     """
     url = "https://www.songkick.com/metro-areas/28528-germany-leipzig"
-    logger.info("Getting events from Songkick...")
+    website_name = "Songkick"
+    logger.info(f"[{website_name}] Getting events...")
     soup = get_soup(url)
     if not soup:
         return {}
-    try:
-        logger.info("Finding event-listings-element")
-        event_elements = soup.find_all('li', {"class": "event-listings-element"})
-    except AttributeError:
-        logger.error("No event-listings-element found")
+
+    logger.info(f"[{website_name}] Finding event-listings-element")
+    event_elements = soup.find_all('li', {"class": "event-listings-element"})
+    if not event_elements:
+        logger.error(f"[{website_name}] No event-listings-element found")
         return {}
+
     events = defaultdict(list)
     for event_element in event_elements:
-        logger.info("Parsing event element")
-        event = {}
+        logger.info(f"[{website_name}] Parsing event element")
+        # event = {}
         time_tag = event_element.find("time")
-        if time_tag is None:
-            logger.error("No time tag found")
+        if not time_tag:
+            logger.error(f"[{website_name}] No time tag found")
             continue
-        try:
-            datetime_property = time_tag['datetime']
-        except KeyError:
-            logger.error("No datetime property found")
+
+        datetime_property = time_tag.get('datetime')
+        if not isinstance(datetime_property, str) or not datetime_property:
+            logger.error(f"[{website_name}] No datetime property found")
             continue
+
         if len(datetime_property) == 10:
             current_datetime = datetime.strptime(datetime_property, "%Y-%m-%d")
             time_str = None
@@ -260,56 +274,67 @@ def get_songkick_events(start_date: date, final_date: date) -> dict:
             time_str = current_datetime.strftime("%H:%M")
 
         current_date = current_datetime.date()
-        logger.info(f"Current date: {current_date}")
+        logger.info(f"[{website_name}] Current date: {current_date}")
         if current_date < start_date:
-            logger.info(f"Skipping {current_date} because it is before the start date")
+            logger.info(f"[{website_name}] Skipping {current_date} because it is before the start date")
             continue
+
         if current_date >= final_date:
-            logger.info(f"Breaking the loop because {current_date} is after the final date")
+            logger.info(f"[{website_name}] Breaking the loop because {current_date} is after the final date")
             break
 
         date_str = str(current_datetime.date())
-        event['time'] = time_str
-        try:
-            logger.info("Finding div with artist and venue location")
-            div_artist = event_element.find('div', {"class": "artists-venue-location-wrapper"})
-        except AttributeError:
-            logger.error("No div with artist and venue location found")
+        logger.info(f"[{website_name}][{current_date}] Finding div with artist and venue location")
+        div_artist = event_element.find('div', {"class": "artists-venue-location-wrapper"})
+        if not div_artist:
+            logger.error(f"[{website_name}][{current_date}] No div with artist and venue location found")
             continue
-        try:
-            logger.info("Finding event-link and venue-link")
-            event_link = div_artist.find('a', {"class": "event-link"})
-            event_href = event_link.get('href')
-            if not event_href:
-                raise AttributeError("No event-link found")
-            venue_link = div_artist.find('a', {"class": "venue-link"})
-            venue_href = venue_link.get('href')
-            if not venue_href:
-                raise AttributeError("No venue-link found")
-        except AttributeError:
-            logger.error("No event-link and venue-link found")
+
+        logger.info(f"[{website_name}][{current_date}] Finding event-link and venue-link")
+        event_link = div_artist.find('a', {"class": "event-link"})
+        if not event_link:
+            logger.error(f"[{website_name}][{current_date}] No event-link found")
             continue
-        try:
-            logger.info("Finding event name")
-            event_name = div_artist.strong.text
-        except AttributeError:
-            logger.error("No event name found")
+
+        event_href = event_link.get('href')
+        if not isinstance(event_href, str) or not event_href:
+            logger.error(f"[{website_name}][{current_date}] No event-link found")
+            continue
+
+        venue_link = div_artist.find('a', {"class": "venue-link"})
+        if not venue_link:
+            logger.error(f"[{website_name}][{current_date}] No venue-link found")
+            continue
+
+        venue_href = venue_link.get('href')
+        if not isinstance(venue_href, str) or not venue_href:
+            logger.error(f"[{website_name}][{current_date}] No venue-link found")
+            continue
+
+        logger.info(f"[{website_name}] Finding event name")
+        div_artist_strong = div_artist.find('strong')
+        if not div_artist_strong:
+            logger.error(f"[{website_name}][{current_date}] No event name found")
+            continue
+
+        event_name = div_artist_strong.get_text(strip=True)
+        if not event_name:
+            logger.error(f"[{website_name}][{current_date}] No event name found")
             continue
         event_url = get_full_songkick_url(event_href)
-        event['name'] = event_name
-        event['URL'] = event_url
-        venue_name = None
-        venue_url = None
-
-        if venue_link:
-            venue_url = get_full_songkick_url(venue_href)
-            venue_name = venue_link.text
-        event['venue_name'] = venue_name
-        event['venue_URL'] = venue_url
-        logger.info(f"Event: {event} is fetched")
+        venue_url = get_full_songkick_url(venue_href)
+        venue_name = venue_link.text
+        event = {
+            'time': time_str,
+            'name': event_name,
+            'URL': event_url,
+            'venue_name': venue_name,
+            'venue_URL': venue_url
+        }
+        logger.info(f"[{website_name}][{current_date}][{event_name}] Event is fetched")
         events[date_str].append(event)
 
-    logger.info("Events from Songkick are fetched")
+    logger.info(f"[{website_name}] Events are fetched")
     return events
 
 
