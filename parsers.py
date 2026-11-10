@@ -339,7 +339,7 @@ def get_songkick_events(start_date: date, final_date: date) -> dict:
     return events
 
 
-def get_all_events() -> dict:
+def get_all_events(move_start_date: bool = False) -> dict:
     logger.info("Getting all events...")
     logger.info("Loading config")
     config = load_config()
@@ -351,8 +351,8 @@ def get_all_events() -> dict:
         "sachsenpunk": get_sachsenpunk_events(start_date, final_date),
         "songkick": get_songkick_events(start_date, final_date)
     }
-    move_start_date__forward = config["move_start_date_week_forward_after_parsing"]
-    if move_start_date__forward:
+    move_start_date_config_property = config["move_start_date_week_forward_after_parsing"]
+    if move_start_date_config_property and move_start_date:
         logger.info("Moving start date in config week forward")
         move_start_date_in_config_week_forward()
     logger.info("All events are fetched")

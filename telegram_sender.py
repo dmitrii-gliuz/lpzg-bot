@@ -42,13 +42,14 @@ def send_message(message, chat_id):
         logger.error(f"Failed to send message. Error code: {response.status_code}")
 
 
-def parse_websites_and_send_messages(channel_id: str):
+def parse_websites_and_send_messages(channel_id: str, move_start_date: bool = False):
     """
     Parses websites and sends messages to a Telegram channel
+    :param move_start_date:
     :param channel_id:
     :return:
     """
-    dates_and_messages = messages_generator()
+    dates_and_messages = messages_generator(move_start_date)
     for date, message_text in dates_and_messages:
         print(date)
         logger.info(f"Sending message for {date}")

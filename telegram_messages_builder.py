@@ -95,12 +95,12 @@ def make_strings_for_songkick(events: list[dict]) -> list[str]:
     return output_strings
 
 
-def messages_generator():
+def messages_generator(move_start_date: bool = False):
     """
     Generates messages for each date with events from all sources
     :return:
     """
-    all_events = get_all_events()
+    all_events = get_all_events(move_start_date)
     planlos_events, sachsenpunk_events, songkick_events = all_events.values()
     all_dates = list(set(chain(planlos_events, sachsenpunk_events, songkick_events)))
     all_dates.sort()
