@@ -6,11 +6,13 @@ from typing import Optional
 
 import requests
 from bs4 import BeautifulSoup, Tag
+from requests import HTTPError
 from requests.exceptions import RequestException
 
 from config_handlers import load_config
 from date_handlers import get_start_date, get_final_date, move_start_date_in_config_week_forward
 from logger import logger
+
 
 try:
     locale.setlocale(locale.LC_ALL, 'de_DE.UTF-8')
@@ -51,6 +53,23 @@ def get_soup(url: str) -> Optional[BeautifulSoup]:
 
         logger.info(f"Data from {url} is fetched")
         return BeautifulSoup(r.content, 'html.parser')
+    except HTTPError as e:
+        response = e.response
+
+        if response is not None:
+            status_code = response.status_code
+            reason = response.reason
+            server = response.headers.get('Server')
+            content_type = response.headers.get('Content-Type')
+            text = response.text[:200]
+            error_message = f"HTTP {status_code} {reason} from {url}: server={server!r}. content-type={content_type!r}, length={len(text)}, body={text!r}"
+            headers_keys = list(response.headers.keys())
+            logger.debug(f"Headers: {headers_keys}")
+        else:
+            error_message = f"HTTP error occurred while fetching data from {url}."
+        logger.error(error_message)
+
+        return None
     except requests.exceptions.Timeout:
         logger.error(f"Timeout occurred while fetching data from {url}")
         return None
@@ -245,6 +264,7 @@ def get_songkick_events(start_date: date, final_date: date) -> dict:
     logger.info(f"[{website_name}] Getting events...")
     soup = get_soup(url)
     if not soup:
+        logger.error(f"[{website_name}] Unable to parse page")
         return {}
 
     logger.info(f"[{website_name}] Finding event-listings-element")
