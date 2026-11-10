@@ -23,8 +23,7 @@ def add_spaces(string: str) -> str:
     Adds spaces between specific patterns in a given string. The function checks if the
     string contains certain patterns and inserts spaces between matched groups.
 
-    :param string: The input string in which spaces need to be added based
-                   on predefined patterns.
+    :param string: The input string in which spaces need to be added based on predefined patterns.
     :return: A modified string with spaces inserted between specific patterns.
     :rtype: str
     """
@@ -189,6 +188,7 @@ def get_sachsenpunk_events(start_date: date, final_date: date) -> dict:
         # Checking if there is an announcement for the new year
         if previous_month > 0 and processing_month < previous_month:
             logger.info(f"[{website_name}] Announcement for the new year is found")
+            processing_year += 1
             processing_year +=1
         elif month_now == 12 and processing_month <= 3:
             logger.info(f"[{website_name}] Announcement for the new year is found")
@@ -231,6 +231,7 @@ def get_full_songkick_url(ending: str) -> str:
     :return:
     """
     return "https://www.songkick.com" + ending
+
 
 def get_songkick_events(start_date: date, final_date: date) -> dict:
     """
