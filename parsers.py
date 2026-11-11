@@ -318,14 +318,13 @@ def get_songkick_events(start_date: date, final_date: date) -> dict:
             continue
 
         venue_link = div_artist.find('a', {"class": "venue-link"})
-        if not venue_link:
-            logger.error(f"[{website_name}][{current_date}] No venue-link found")
-            continue
-
-        venue_href = venue_link.get('href')
-        if not isinstance(venue_href, str) or not venue_href:
-            logger.error(f"[{website_name}][{current_date}] No venue-link found")
-            continue
+        if venue_link and (venue_href := venue_link.get('href')) and isinstance(venue_href, str):
+            venue_url = get_full_songkick_url(venue_href)
+            venue_name = venue_link.text
+        else:
+            venue_url = None
+            venue_name = None
+            logger.info(f"[{website_name}][{current_date}] No venue-link found")
 
         logger.info(f"[{website_name}] Finding event name")
         div_artist_strong = div_artist.find('strong')
@@ -338,8 +337,7 @@ def get_songkick_events(start_date: date, final_date: date) -> dict:
             logger.error(f"[{website_name}][{current_date}] No event name found")
             continue
         event_url = get_full_songkick_url(event_href)
-        venue_url = get_full_songkick_url(venue_href)
-        venue_name = venue_link.text
+
         event = {
             'time': time_str,
             'name': event_name,
