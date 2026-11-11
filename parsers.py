@@ -43,12 +43,7 @@ def get_soup(url: str) -> Optional[BeautifulSoup]:
     try:
         logger.info(f"Fetching data from {url}")
 
-        # Add timeout and headers
-        headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
-
-        r = requests.get(url, timeout=(10, 30), headers=headers)
+        r = requests.get(url, timeout=(10, 30))
         r.raise_for_status()
 
         logger.info(f"Data from {url} is fetched")
