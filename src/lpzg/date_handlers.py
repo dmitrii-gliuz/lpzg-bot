@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from config_handlers import load_config, set_config_property
+from lpzg.config_handlers import load_config, set_config_property
 
 
 def get_start_date(config: dict) -> datetime.date:

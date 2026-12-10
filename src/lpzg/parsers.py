@@ -9,10 +9,10 @@ from bs4 import BeautifulSoup, Tag
 from requests import HTTPError
 from requests.exceptions import RequestException
 
-from config_handlers import load_config
-from date_handlers import get_start_date, get_final_date, move_start_date_in_config_week_forward
-from logger import logger
+from lpzg.logger import logger
 
+from lpzg.config_handlers import load_config
+from lpzg.date_handlers import get_start_date, get_final_date, move_start_date_in_config_week_forward
 
 try:
     locale.setlocale(locale.LC_ALL, 'de_DE.UTF-8')

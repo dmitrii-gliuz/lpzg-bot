@@ -1,9 +1,9 @@
-from datetime import datetime
-from parsers import get_all_events
-from itertools import chain
-from logger import logger
 import html
+from datetime import datetime
+from itertools import chain
 
+from lpzg.logger import logger
+from lpzg.parsers import get_all_events
 
 CALENDAR_SYMBOL = '🗓'
 BULLET_SYMBOL = '•'

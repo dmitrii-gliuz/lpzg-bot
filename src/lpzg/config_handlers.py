@@ -1,8 +1,7 @@
 import json
 import re
 from datetime import datetime
-
-from logger import logger
+from lpzg.logger import logger
 
 CONFIG_FILE_PATH = "config.json"
 
