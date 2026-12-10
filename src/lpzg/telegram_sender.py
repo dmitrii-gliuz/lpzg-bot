@@ -2,9 +2,9 @@ import os
 
 import requests
 
-from config_handlers import load_config
-from telegram_messages_builder import messages_generator
-from logger import logger
+from lpzg.config_handlers import load_config
+from lpzg.logger import logger
+from lpzg.telegram_messages_builder import messages_generator
 
 
 def notify_admin(message):
