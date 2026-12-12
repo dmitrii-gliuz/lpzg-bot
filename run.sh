@@ -10,7 +10,7 @@ cd "$SCRIPT_DIR" || exit
 source .venv/bin/activate
 
 # Run the Python script
-python main.py
+python -m lpzg
 
 # Deactivate the virtual environment
 deactivate

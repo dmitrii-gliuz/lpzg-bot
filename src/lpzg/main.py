@@ -5,7 +5,9 @@ from lpzg.date_handlers import move_start_date_in_config_week_forward, set_start
 from lpzg.telegram_messages_builder import create_files
 from lpzg.telegram_sender import send_messages_from_files, parse_websites_and_send_messages
 
+
 config_is_valid = False
+
 try:
     config = load_config()
     MAIN_CHANNEL_ID = config['channel_id']
@@ -218,8 +220,14 @@ def main_menu():
         elif main_menu_action == EDIT_CONFIG:
             edit_config_screen()
 
-if __name__ == "__main__":
+
+def main():
     if config_is_valid:
         set_start_date_to_closest_monday()
         main_menu()
     print("👋 Bye!")
+
+
+if __name__ == "__main__":
+    main()
+

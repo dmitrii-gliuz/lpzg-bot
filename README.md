@@ -53,7 +53,7 @@ git-ignored; never commit a real token.
 ```
 
 ```bash
-uv run python main.py
+uv run python -m lpzg
 ```
 
 After `uv sync` you can also start the app with `./run.sh` on Linux or macOS, or `run.bat` on
